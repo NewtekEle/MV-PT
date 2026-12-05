@@ -1,0 +1,540 @@
+{
+ "doctypes": {
+  "Item MVPT Detail": [
+   {
+    "fieldname": "sb_spec",
+    "label": "Specification",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "pri_total_turns",
+    "label": "Total Pri. Turns",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "pri_swg",
+    "label": "Conductor (SWG)",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "hsv_kv",
+    "label": "HSV (kV)",
+    "fieldtype": "Float",
+    "columns": 1
+   },
+   {
+    "fieldname": "insulation_level",
+    "label": "IL (kVp)",
+    "fieldtype": "Data",
+    "columns": 2
+   },
+   {
+    "fieldname": "cb_spec_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "voltage_factor",
+    "label": "VF",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "frequency_hz",
+    "label": "Frequency (Hz)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "cb_spec_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "drawing_no",
+    "label": "Drg. No",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "primary_voltage",
+    "label": "Primary Voltage",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "sb_sec",
+    "label": "Secondary Winding Details",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "former_dia_1_mm",
+    "label": "Rect Former Dia (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "former_dia_2_mm",
+    "label": "Rect Former Dia 2 (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "former_length_mm",
+    "label": "Rect Former Length (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "winding_length_mm",
+    "label": "Winding Length (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "cb_sec_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "sec_insulation_wt_kg",
+    "label": "Total Weight of KP/LP/CP/PL - Secondary (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "sec_copper_wt_kg",
+    "label": "Total Secondary Copper Wt (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "sec_coil_wt_kg",
+    "label": "Total Secondary Coil Wt (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "cb_sec_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "sec_coil_finished_od_mm",
+    "label": "Secondary Coil Finished OD (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "sec_coil_finished_length_mm",
+    "label": "Secondary Coil Finished Length (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "sb_comp",
+    "label": "Compensation Winding Details",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "comp_turns",
+    "label": "No. of Turns",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "comp_swg",
+    "label": "Conductor (SWG)",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "cb_comp_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "comp_area_mm2",
+    "label": "Area of Conductor (mm2)",
+    "fieldtype": "Float",
+    "precision": "4"
+   },
+   {
+    "fieldname": "comp_layers",
+    "label": "No of Layers",
+    "fieldtype": "Int"
+   },
+   {
+    "fieldname": "cb_comp_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "comp_copper_wt_kg",
+    "label": "Weight of Copper (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "sb_pri",
+    "label": "Primary Winding Details",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "pri_turns_step_1",
+    "label": "Pri. Turns Step-1",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "pri_turns_step_2",
+    "label": "Pri. Turns Step-2",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "pri_turns_step_3",
+    "label": "Pri. Turns Step-3",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "cb_pri_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "pri_parallel",
+    "label": "No. of Parallel Conductor",
+    "fieldtype": "Int"
+   },
+   {
+    "fieldname": "pri_area_mm2",
+    "label": "Area of Conductor (mm2)",
+    "fieldtype": "Float",
+    "precision": "4"
+   },
+   {
+    "fieldname": "pri_layers",
+    "label": "No of Layers",
+    "fieldtype": "Int"
+   },
+   {
+    "fieldname": "cb_pri_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "pri_coil_od_after_winding_mm",
+    "label": "Primary Coil OD after Winding (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "pri_finished_od_mm",
+    "label": "Primary Finished OD (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "pri_finished_length_mm",
+    "label": "Primary Finished Length (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "cb_pri_c",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "pri_insulation_wt_kg",
+    "label": "Total Weight of KP/LP/CP/PL - Primary (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "pri_copper_wt_kg",
+    "label": "Total Primary Copper Wt (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "pri_coil_wt_kg",
+    "label": "Total Primary Coil Wt (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "sb_core",
+    "label": "Core",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "core_drg_no",
+    "label": "Core DRG. No",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "core_type",
+    "label": "Core Type",
+    "fieldtype": "Data",
+    "columns": 1
+   },
+   {
+    "fieldname": "window_width_mm",
+    "label": "Window Width - W (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "window_height_mm",
+    "label": "Window Height - H (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "side_limb_strip_length_mm",
+    "label": "Strip Length of Side Limb - Ls (mm)",
+    "fieldtype": "Float"
+   },
+   {
+    "fieldname": "cb_core_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "area_central_limb_cm2",
+    "label": "Net Cross-sectional Area of Central Limb (cm2)",
+    "fieldtype": "Float",
+    "precision": "2"
+   },
+   {
+    "fieldname": "area_yoke_cm2",
+    "label": "Net Cross-sectional Area of Yoke (cm2)",
+    "fieldtype": "Float",
+    "precision": "2"
+   },
+   {
+    "fieldname": "area_side_limb_cm2",
+    "label": "Net Cross-sectional Area of Side Limb (cm2)",
+    "fieldtype": "Float",
+    "precision": "2"
+   },
+   {
+    "fieldname": "cb_core_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "mean_magnetic_length_cm",
+    "label": "Mean Magnetic Length (cm)",
+    "fieldtype": "Float",
+    "precision": "2"
+   },
+   {
+    "fieldname": "circumscribing_dia_mm",
+    "label": "Dia of Circumscribing Circle (mm)",
+    "fieldtype": "Float",
+    "precision": "2"
+   },
+   {
+    "fieldname": "core_weight_kg",
+    "label": "Core Weight (kg)",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2,
+    "precision": "3"
+   },
+   {
+    "fieldname": "sb_assy",
+    "label": "Connection, Mounting and Resin",
+    "fieldtype": "Section Break"
+   },
+   {
+    "fieldname": "primary_connection",
+    "label": "Connection (Primary)",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "cb_assy_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "mounting_plate",
+    "label": "Mounting Plate",
+    "fieldtype": "Data"
+   },
+   {
+    "fieldname": "cb_assy_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "resin_weight_kg",
+    "label": "Resin Weight (kg)",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2,
+    "precision": "3"
+   }
+  ],
+  "Item MVPT Secondary": [
+   {
+    "fieldname": "secondary",
+    "label": "Secondary",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "turns",
+    "label": "No. of Sec. Turns",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "swg",
+    "label": "Conductor (SWG)",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 1
+   },
+   {
+    "fieldname": "voltage",
+    "label": "Secondary Voltage",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "fuse",
+    "label": "Fuse",
+    "fieldtype": "Data",
+    "columns": 1
+   },
+   {
+    "fieldname": "burden_va",
+    "label": "Burden VA",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 1
+   },
+   {
+    "fieldname": "simultaneous_va",
+    "label": "Simultaneous VA",
+    "fieldtype": "Float",
+    "columns": 1
+   },
+   {
+    "fieldname": "accuracy_class",
+    "label": "Accuracy Class",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "connection",
+    "label": "Connection",
+    "fieldtype": "Data",
+    "columns": 1
+   },
+   {
+    "fieldname": "cb_a",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "parallel",
+    "label": "No. of Parallel Conductor",
+    "fieldtype": "Int"
+   },
+   {
+    "fieldname": "area_mm2",
+    "label": "Area of Conductor (mm2)",
+    "fieldtype": "Float",
+    "precision": "4"
+   },
+   {
+    "fieldname": "cb_b",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "layers",
+    "label": "No of Layers",
+    "fieldtype": "Int"
+   },
+   {
+    "fieldname": "copper_wt_kg",
+    "label": "Weight of Copper (kg)",
+    "fieldtype": "Float",
+    "precision": "3"
+   },
+   {
+    "fieldname": "od_mm",
+    "label": "Dimension OD (mm)",
+    "fieldtype": "Float"
+   }
+  ],
+  "Item MVPT Insulation": [
+   {
+    "fieldname": "step",
+    "label": "Step",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "columns": 1
+   },
+   {
+    "fieldname": "paper_width_mm",
+    "label": "Polyester Paper Width (mm)",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "kp_per_segment",
+    "label": "No of KP / Lami Kraft per Segment",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "thickness_mil",
+    "label": "Insulation Thickness (mil)",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   },
+   {
+    "fieldname": "cp_5mil_layers",
+    "label": "No of Layers of 5 mil CP per Layer",
+    "fieldtype": "Float",
+    "in_list_view": 1,
+    "columns": 2
+   }
+  ]
+ },
+ "item_fields": [
+  {
+   "fieldname": "custom_mvpt_section",
+   "label": "MVPT Design (HT PT)",
+   "fieldtype": "Section Break",
+   "insert_after": "custom_mvct_cores",
+   "depends_on": "eval:doc.custom_item_catagorys=='MVPT' || (doc.custom_mvpt_details || []).length"
+  },
+  {
+   "fieldname": "custom_mvpt_view",
+   "label": "MVPT Design",
+   "fieldtype": "HTML",
+   "insert_after": "custom_mvpt_section"
+  },
+  {
+   "fieldname": "custom_mvpt_edit",
+   "label": "MVPT values - edit",
+   "fieldtype": "Section Break",
+   "insert_after": "custom_mvpt_view",
+   "collapsible": 1,
+   "depends_on": "eval:doc.custom_item_catagorys=='MVPT' || (doc.custom_mvpt_details || []).length"
+  },
+  {
+   "fieldname": "custom_mvpt_details",
+   "label": "MVPT Specification, Windings, Core and Resin",
+   "fieldtype": "Table",
+   "options": "Item MVPT Detail",
+   "insert_after": "custom_mvpt_edit"
+  },
+  {
+   "fieldname": "custom_mvpt_secondaries",
+   "label": "MVPT Secondaries",
+   "fieldtype": "Table",
+   "options": "Item MVPT Secondary",
+   "insert_after": "custom_mvpt_details"
+  },
+  {
+   "fieldname": "custom_mvpt_insulation",
+   "label": "MVPT Inter-segment / Interlayer Insulation",
+   "fieldtype": "Table",
+   "options": "Item MVPT Insulation",
+   "insert_after": "custom_mvpt_secondaries"
+  },
+  {
+   "fieldname": "custom_mvpt_end",
+   "fieldtype": "Section Break",
+   "insert_after": "custom_mvpt_insulation"
+  }
+ ]
+}

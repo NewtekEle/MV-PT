@@ -1,0 +1,75 @@
+{#- Layout B "MVPT Work Order (Two Column)": compact one page - secondary | primary side by side,
+    insulation | core + assembly side by side. -#}
+{%- if not d -%}
+<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item }} : {{ doc.item_name or "" }}<br><br>
+The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.</div>
+{%- else -%}
+<div class="pt">
+{{ header("MVPT WORK ORDER") }}
+{{ spec_table() }}
+{{ sec_rating_table() }}
+
+<table class="halves"><tr><td class="half">
+<table>
+	<tr><td class="sect" colspan="4">SECONDARY WINDING</td></tr>
+	<tr><td class="lbl">Rect Former (mm)</td><td class="c">{{ f("former_dia_1_mm") }} x {{ f("former_dia_2_mm") }} x {{ f("former_length_mm") }}</td>
+		<td class="lbl">Winding L</td><td class="c">{{ f("winding_length_mm") }}</td></tr>
+	{%- for s in secs %}
+	<tr><td class="lbl" colspan="4" style="background:#e1e1e1 !important">SEC - {{ loop.index }} &nbsp; {{ s.voltage or "" }} &nbsp; {{ g(s.burden_va) }} VA &nbsp; CL {{ s.accuracy_class or "" }}</td></tr>
+	<tr><td class="lbl">Turns</td><td class="c"><b>{{ g(s.turns) }}</b></td><td class="lbl">SWG x Nos</td><td class="c"><b>{{ s.swg or "" }}</b> x {{ g(s.parallel) }}</td></tr>
+	<tr><td class="lbl">Layers</td><td class="c">{{ g(s.layers) }}</td><td class="lbl">OD (mm)</td><td class="c">{{ g(s.od_mm) }}</td></tr>
+	<tr><td class="lbl">Cu Wt (kg)</td><td class="c">{{ kg(s.copper_wt_kg) }}</td><td class="lbl">Cu ACTUAL</td><td class="act"></td></tr>
+	{%- endfor %}
+	{%- if d.comp_turns %}
+	<tr><td class="lbl" colspan="4" style="background:#e1e1e1 !important">COMPENSATION WINDING</td></tr>
+	<tr><td class="lbl">Turns</td><td class="c"><b>{{ f("comp_turns") }}</b></td><td class="lbl">SWG</td><td class="c">{{ f("comp_swg") }}</td></tr>
+	{%- endif %}
+	<tr><td class="lbl">Insulation Wt</td><td class="c">{{ kg(d.sec_insulation_wt_kg) }}</td><td class="lbl">Total Cu Wt</td><td class="c">{{ kg(d.sec_copper_wt_kg) }}</td></tr>
+	<tr><td class="lbl">Coil Wt</td><td class="c"><b>{{ kg(d.sec_coil_wt_kg) }}</b></td><td class="lbl">Coil ACTUAL</td><td class="act"></td></tr>
+	<tr><td class="lbl">Finished OD</td><td class="c">{{ f("sec_coil_finished_od_mm") }}</td><td class="lbl">Finished L</td><td class="c">{{ f("sec_coil_finished_length_mm") }}</td></tr>
+</table>
+</td><td class="half">
+<table>
+	<tr><td class="sect" colspan="4">PRIMARY WINDING</td></tr>
+	<tr><td class="lbl">Total Turns</td><td class="c"><b>{{ f("pri_total_turns") }}</b></td><td class="lbl">SWG x Nos</td><td class="c"><b>{{ f("pri_swg") }}</b> x {{ f("pri_parallel") }}</td></tr>
+	<tr><td class="lbl">Area (mm&sup2;)</td><td class="c">{{ f("pri_area_mm2", 4) }}</td><td class="lbl">Layers</td><td class="c">{{ f("pri_layers") }}</td></tr>
+	<tr><th>Step</th><th>Turns</th><th>Paper W (mm)</th><th>Turns ACTUAL</th></tr>
+	{%- for k in [1, 2, 3] if d.get("pri_turns_step_" ~ k) %}
+	{%- set r = ins[k - 1] if ins|length >= k else None %}
+	<tr class="c"><td class="lbl">Step-{{ k }}</td><td>{{ f("pri_turns_step_" ~ k) }}</td><td>{{ g(r.paper_width_mm) if r else "" }}</td><td class="act"></td></tr>
+	{%- endfor %}
+	<tr><td class="lbl">OD after Winding</td><td class="c">{{ f("pri_coil_od_after_winding_mm") }}</td><td class="lbl">Finished OD</td><td class="c">{{ f("pri_finished_od_mm") }}</td></tr>
+	<tr><td class="lbl">Finished L</td><td class="c">{{ f("pri_finished_length_mm") }}</td><td class="lbl">Insulation Wt</td><td class="c">{{ kg(d.pri_insulation_wt_kg) }}</td></tr>
+	<tr><td class="lbl">Cu Wt (kg)</td><td class="c">{{ kg(d.pri_copper_wt_kg) }}</td><td class="lbl">Cu ACTUAL</td><td class="act"></td></tr>
+	<tr><td class="lbl">Coil Wt (kg)</td><td class="c"><b>{{ kg(d.pri_coil_wt_kg) }}</b></td><td class="lbl">Coil ACTUAL</td><td class="act"></td></tr>
+</table>
+</td></tr></table>
+
+<table class="halves"><tr><td class="half">
+<table>
+	<tr><td class="sect" colspan="5">INTERLAYER INSULATION</td></tr>
+	<tr><th>Step</th><th>Paper W (mm)</th><th>KP / Segment</th><th>Thk (mil)</th><th>5 mil CP</th></tr>
+	{%- for r in ins %}
+	<tr class="c"><td class="lbl">{{ r.step }}</td><td>{{ g(r.paper_width_mm) }}</td><td>{{ g(r.kp_per_segment) }}</td><td>{{ g(r.thickness_mil) }}</td><td>{{ g(r.cp_5mil_layers) }}</td></tr>
+	{%- endfor %}
+</table>
+<table>
+	<tr><td class="sect" colspan="4">CONNECTION, MOUNTING, RESIN</td></tr>
+	<tr><td class="lbl">Primary</td><td class="c">{{ f("primary_connection") }}</td><td class="lbl">Mounting Plate</td><td class="c"><b>{{ f("mounting_plate") }}</b></td></tr>
+	{%- for s in secs %}{% if loop.index is odd %}<tr>{% endif %}<td class="lbl">{{ s.secondary }}</td><td class="c">{{ s.connection or "" }}</td>{% if loop.index is even or loop.last %}{% if loop.last and loop.index is odd %}<td></td><td></td>{% endif %}</tr>{% endif %}{% endfor %}
+	<tr><td class="lbl">Resin Wt (kg)</td><td class="c"><b>{{ kg(d.resin_weight_kg) }}</b></td><td class="lbl">Resin ACTUAL</td><td class="act"></td></tr>
+</table>
+</td><td class="half">
+<table>
+	<tr><td class="sect" colspan="4">CORE{% if d.core_type %} - {{ d.core_type|upper }}{% endif %}</td></tr>
+	<tr><td class="lbl">Window W (mm)</td><td class="c">{{ f("window_width_mm") }}</td><td class="lbl">Window H (mm)</td><td class="c">{{ f("window_height_mm") }}</td></tr>
+	<tr><td class="lbl">Side Limb Ls (mm)</td><td class="c">{{ f("side_limb_strip_length_mm") }}</td><td class="lbl">DRG. No</td><td class="c">{{ f("core_drg_no") }}</td></tr>
+	<tr><td class="lbl">Area Central (cm&sup2;)</td><td class="c">{{ f("area_central_limb_cm2") }}</td><td class="lbl">Area Yoke (cm&sup2;)</td><td class="c">{{ f("area_yoke_cm2") }}</td></tr>
+	<tr><td class="lbl">Area Side (cm&sup2;)</td><td class="c">{{ f("area_side_limb_cm2") }}</td><td class="lbl">MML (cm)</td><td class="c">{{ f("mean_magnetic_length_cm") }}</td></tr>
+	<tr><td class="lbl">Circ. Dia (mm)</td><td class="c">{{ f("circumscribing_dia_mm") }}</td><td class="lbl">Core Wt (kg)</td><td class="c"><b>{{ kg(d.core_weight_kg) }}</b></td></tr>
+	<tr><td class="lbl" colspan="2">Core Wt ACTUAL (kg)</td><td class="act" colspan="2"></td></tr>
+</table>
+</td></tr></table>
+{{ signatures() }}
+</div>
+{%- endif -%}

@@ -1,0 +1,13 @@
+{
+ "categories": [
+  {
+   "name1": "MVCT",
+   "detail": "MV Current Transformer"
+  },
+  {
+   "name1": "MVPT",
+   "detail": "MV Potential Transformer"
+  }
+ ],
+ "keep": "MVCT/PT is NOT deleted - Items that are not MV CT / PT (LT PTs, RCCT, raw material) stay in it for the user to decide"
+}

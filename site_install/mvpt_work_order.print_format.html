@@ -1,0 +1,196 @@
+{#- Print Format | DocType: Work Order | Name: MVPT Work Order | Custom HTML (Jinja) - built by deploy/newtektest-2026-11-25-mvpt-fg03033/install_formats.py -#}
+{#- MVPT Work Order - shared part of the three layouts (25 Nov 2026). Everything about the design comes
+    from the finished Item's section "MVPT Design (HT PT)" (custom_mvpt_details / _secondaries /
+    _insulation); the order gives JC No, party, P.O, SO, dates, workstation, quantity and serial numbers.
+    The ACTUAL boxes are left empty for the shop floor. -#}
+{%- set item = doc.production_item or "" -%}
+{%- set it = frappe.get_doc("Item", item) if item else None -%}
+{%- set d = (it.get("custom_mvpt_details") or [])[0] if it and it.get("custom_mvpt_details") else None -%}
+{%- set secs = (it.get("custom_mvpt_secondaries") or []) if it else [] -%}
+{%- set ins = (it.get("custom_mvpt_insulation") or []) if it else [] -%}
+{%- set so = frappe.db.get_value("Sales Order", doc.sales_order, ["customer_name", "po_no", "po_date", "custom_production_date"], as_dict=True) if doc.sales_order else None -%}
+{%- set qty = (doc.qty or 0)|int -%}
+{%- set remarks = [] -%}
+{%- if doc.sales_order -%}
+	{%- for r in frappe.get_all("Sales Order Item", filters={"parent": doc.sales_order, "item_code": item}, fields=["custom_item_remark"]) -%}
+		{%- if r.custom_item_remark -%}{%- set _ = remarks.append(r.custom_item_remark|striptags|trim) -%}{%- endif -%}
+	{%- endfor -%}
+{%- endif -%}
+{%- set h = {
+	"party": doc.get("custom_customer_name") or doc.get("custom_cust_name") or (so.customer_name if so else "") or "",
+	"po_no": doc.get("custom_customers_po_no") or (so.po_no if so else "") or "",
+	"po_date": frappe.utils.formatdate(so.po_date, "dd-MM-yyyy") if so and so.po_date else "",
+	"so_no": doc.sales_order or "",
+	"prod_date": frappe.utils.formatdate(so.custom_production_date, "dd-MM-yyyy") if so and so.custom_production_date else "",
+	"date": frappe.utils.formatdate(doc.creation, "dd-MM-yyyy") if doc.creation else "",
+	"workstation": doc.get("custom_workstation") or "",
+	"serial": (doc.name ~ ".001 TO " ~ doc.name ~ "." ~ "%03d"|format(qty)) if qty else "",
+	"remark": remarks|join(" | "),
+	"special": doc.get("special_instruction") or "",
+	"prepared_by": frappe.db.get_value("User", doc.owner, "full_name") or doc.owner,
+	"model": (it.get("custom_model") if it else "") or "",
+	"ratio": (it.get("custom_ratio") if it else "") or "",
+	"burden": (it.get("custom_burden") if it else "") or "",
+	"klass": (it.get("custom_class") if it else "") or "",
+} -%}
+{#- 30.0 -> 30, 0.0293 stays (p places, trailing zeros dropped); 0 / empty -> blank -#}
+{%- macro g(v, p=3) -%}{%- if v not in (none, "") and v != 0 -%}{%- set s = ("%." ~ p ~ "f")|format(v|float) -%}{{ s.rstrip("0").rstrip(".") if "." in s else s }}{%- endif -%}{%- endmacro -%}
+{%- macro kg(v) -%}{%- if v -%}{{ "%.3f"|format(v|float) }}{%- endif -%}{%- endmacro -%}
+{%- macro f(k, p=3) -%}{%- if d -%}{%- set v = d.get(k) -%}{%- if v is number -%}{{ g(v, p) }}{%- else -%}{{ v or "" }}{%- endif -%}{%- endif -%}{%- endmacro -%}
+
+<style>
+	.pt { font-family: Arial, Helvetica, sans-serif; font-size: 9.5px; color: #000; }
+	.pt table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
+	.pt td, .pt th { border: 1px solid #000 !important; padding: 2px 3px; vertical-align: middle; line-height: 1.25; background: #fff !important; color: #000 !important; overflow-wrap: anywhere; }
+	.pt th { background: #e9e9e9 !important; font-weight: bold; text-align: center; }
+	.pt .c { text-align: center; }
+	.pt td.lbl { font-weight: bold; background: #f3f3f3 !important; }
+	.pt .title { font-size: 14px; font-weight: bold; text-align: center; }
+	.pt .sub { text-align: center; font-weight: bold; font-size: 12px; }
+	.pt td.sect { background: #bfbfbf !important; font-weight: bold; text-align: left; padding: 3px 5px; font-size: 11px; letter-spacing: .4px; }
+	.pt td.act { background: #fff !important; }
+	.pt td.half { border: none !important; padding: 0 !important; width: 50%; vertical-align: top; }
+	.pt td.half + td.half { padding-left: 6px !important; }
+	.pt table.halves { margin-bottom: 0; }
+	.pt .sign { height: 38px; text-align: center; vertical-align: bottom; }
+	.pt .stepno { display: inline-block; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: #000; color: #fff !important; text-align: center; margin-right: 6px; font-size: 10px; }
+	.pt .box { display: inline-block; width: 11px; height: 11px; border: 1px solid #000; vertical-align: middle; margin: 0 3px 0 8px; }
+	.pt .note { font-size: 8px; color: #444 !important; }
+</style>
+
+{%- macro header(title) -%}
+<table>
+	<tr><td colspan="4"><div class="title">NEWTEK ELECTRICALS PVT. LTD</div><div class="sub">{{ title }}</div></td></tr>
+	<tr>
+		<td colspan="2"><b>Party Name :</b> {{ h.party }}</td>
+		<td><b>Date :</b> {{ h.date }}</td>
+		<td><b>JC No :</b> {{ doc.name or "" }}</td>
+	</tr>
+	<tr>
+		<td><b>P.O No :</b> {{ h.po_no }}</td>
+		<td><b>P.O Date :</b> {{ h.po_date }}</td>
+		<td><b>SO No :</b> {{ h.so_no }}</td>
+		<td><b>Prod. Date :</b> {{ h.prod_date }}</td>
+	</tr>
+	<tr>
+		<td colspan="2"><b>Workstation :</b> {{ h.workstation }}</td>
+		<td colspan="2"><b>Item Code :</b> <b style="font-size:11px">{{ item }}</b></td>
+	</tr>
+	<tr><td colspan="4"><b>PRODUCT DETAILS :</b> {{ doc.item_name or "" }}</td></tr>
+</table>
+<table>
+	<tr><th style="width:11%">Item Code</th><th style="width:16%">Model</th><th style="width:22%">Ratio</th><th>Burden</th><th>Class</th><th>Quantity</th><th colspan="2">SERIAL NO</th></tr>
+	<tr class="c"><td><b>{{ item }}</b></td><td><b>{{ h.model }}</b></td><td><b>{{ h.ratio }}</b></td><td>{{ h.burden }}</td><td>{{ h.klass }}</td><td>{{ qty or "" }}</td><td colspan="2">{{ h.serial }}</td></tr>
+</table>
+{%- endmacro -%}
+
+{%- macro spec_table() -%}
+<table>
+	<tr><td class="sect" colspan="6">SPECIFICATION</td></tr>
+	<tr>
+		<td class="lbl">HSV</td><td>{{ f("hsv_kv") }}{% if d and d.hsv_kv %} kV{% endif %}</td>
+		<td class="lbl">IL</td><td>{{ f("insulation_level") }}</td>
+		<td class="lbl">Frequency</td><td>{{ f("frequency_hz") }}{% if d and d.frequency_hz %} Hz{% endif %}</td>
+	</tr>
+	<tr>
+		<td class="lbl">VF</td><td colspan="3">{{ f("voltage_factor") }}</td>
+		<td class="lbl">Drg. No</td><td>{{ f("drawing_no") }}</td>
+	</tr>
+	<tr><td class="lbl">Primary Voltage</td><td colspan="2"><b>{{ f("primary_voltage") }}</b></td>
+		<td class="lbl">Connection (Pri)</td><td colspan="2">{{ f("primary_connection") }}</td></tr>
+</table>
+{%- endmacro -%}
+
+{%- macro sec_rating_table() -%}
+<table>
+	<tr><th style="width:16%">Secondary</th><th>Voltage</th><th>Fuse</th><th>Burden VA</th><th>Simultaneous VA</th><th>Accuracy Class</th><th>Connection</th></tr>
+	{%- for s in secs %}
+	<tr class="c"><td class="lbl">{{ s.secondary }}</td><td><b>{{ s.voltage or "" }}</b></td><td>{{ s.fuse or "" }}</td><td>{{ g(s.burden_va) }}</td><td>{{ g(s.simultaneous_va) }}</td><td><b>{{ s.accuracy_class or "" }}</b></td><td>{{ s.connection or "" }}</td></tr>
+	{%- endfor %}
+</table>
+{%- endmacro -%}
+
+{%- macro signatures() -%}
+<table>
+	{%- if h.remark or h.special %}<tr><td colspan="4"><b>Item Remark / Special Instruction :</b> {{ h.remark }}{% if h.remark and h.special %} | {% endif %}{{ h.special }}</td></tr>{% endif %}
+	<tr><td class="sign">Prepared By<br><b>{{ h.prepared_by }}</b></td><td class="sign">Checked By (Design)</td><td class="sign">Production Incharge</td><td class="sign">QC</td></tr>
+</table>
+{%- endmacro -%}
+
+{#- Layout A "MVPT Work Order": the design sheet's own order, one column, ACTUAL beside every made value. -#}
+{%- if not d -%}
+<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item }} : {{ doc.item_name or "" }}<br><br>
+The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.</div>
+{%- else -%}
+<div class="pt">
+{{ header("MVPT WORK ORDER - " ~ (h.ratio or "")) }}
+{{ spec_table() }}
+{{ sec_rating_table() }}
+
+<table>
+	<tr><td class="sect" colspan="9">SECONDARY WINDING DETAILS</td></tr>
+	<tr><td class="lbl" colspan="2">Rect Former (mm)</td><td class="c" colspan="2">{{ f("former_dia_1_mm") }} x {{ f("former_dia_2_mm") }}</td>
+		<td class="lbl">Length</td><td class="c">{{ f("former_length_mm") }}</td><td class="lbl" colspan="2">Winding Length (mm)</td><td class="c">{{ f("winding_length_mm") }}</td></tr>
+	<tr><th style="width:12%"></th><th>Sec. Turns</th><th>SWG</th><th>Parallel</th><th>Area (mm&sup2;)</th><th>Layers</th><th>Copper Wt (kg)</th><th>OD (mm)</th><th>Copper Wt ACTUAL</th></tr>
+	{%- for s in secs %}
+	<tr class="c"><td class="lbl">SEC - {{ loop.index }}</td><td><b>{{ g(s.turns) }}</b></td><td><b>{{ s.swg or "" }}</b></td><td>{{ g(s.parallel) }}</td><td>{{ g(s.area_mm2, 4) }}</td><td>{{ g(s.layers) }}</td><td>{{ kg(s.copper_wt_kg) }}</td><td>{{ g(s.od_mm) }}</td><td class="act"></td></tr>
+	{%- endfor %}
+	{%- if d.comp_turns %}
+	<tr class="c"><td class="lbl">Compensation</td><td><b>{{ f("comp_turns") }}</b></td><td><b>{{ f("comp_swg") }}</b></td><td></td><td>{{ f("comp_area_mm2", 4) }}</td><td>{{ f("comp_layers") }}</td><td>{{ kg(d.comp_copper_wt_kg) }}</td><td></td><td class="act"></td></tr>
+	{%- endif %}
+	<tr><td class="lbl" colspan="3">Total KP/LP/CP/PL Wt (kg)</td><td class="c">{{ kg(d.sec_insulation_wt_kg) }}</td>
+		<td class="lbl" colspan="2">Total Secondary Copper Wt (kg)</td><td class="c">{{ kg(d.sec_copper_wt_kg) }}</td><td class="lbl">Coil Wt (kg)</td><td class="c">{{ kg(d.sec_coil_wt_kg) }}</td></tr>
+	<tr><td class="lbl" colspan="3">Secondary Coil Finished OD (mm)</td><td class="c">{{ f("sec_coil_finished_od_mm") }}</td>
+		<td class="lbl" colspan="2">Finished Length (mm)</td><td class="c">{{ f("sec_coil_finished_length_mm") }}</td><td class="lbl">ACTUAL OD / L</td><td class="act"></td></tr>
+</table>
+
+<table>
+	<tr><td class="sect" colspan="8">PRIMARY WINDING DETAILS</td></tr>
+	<tr><th style="width:12%"></th><th>Step-1</th><th>Step-2</th><th>Step-3</th><th>Total Turns</th><th>SWG</th><th>Parallel</th><th>Layers</th></tr>
+	<tr class="c"><td class="lbl">Pri. Turns</td><td>{{ f("pri_turns_step_1") }}</td><td>{{ f("pri_turns_step_2") }}</td><td>{{ f("pri_turns_step_3") }}</td>
+		<td><b>{{ f("pri_total_turns") }}</b></td><td><b>{{ f("pri_swg") }}</b></td><td>{{ f("pri_parallel") }}</td><td>{{ f("pri_layers") }}</td></tr>
+	<tr class="c"><td class="lbl">ACTUAL</td><td class="act"></td><td class="act"></td><td class="act"></td><td class="act"></td><td class="lbl">Area (mm&sup2;)</td><td colspan="2">{{ f("pri_area_mm2", 4) }}</td></tr>
+	<tr><td class="lbl" colspan="2">Coil OD after Winding (mm)</td><td class="c">{{ f("pri_coil_od_after_winding_mm") }}</td>
+		<td class="lbl">Finished OD</td><td class="c">{{ f("pri_finished_od_mm") }}</td><td class="lbl">Finished Length</td><td class="c" colspan="2">{{ f("pri_finished_length_mm") }}</td></tr>
+	<tr><td class="lbl" colspan="2">Total KP/LP/CP/PL Wt (kg)</td><td class="c">{{ kg(d.pri_insulation_wt_kg) }}</td>
+		<td class="lbl">Copper Wt (kg)</td><td class="c">{{ kg(d.pri_copper_wt_kg) }}</td><td class="lbl">Coil Wt (kg)</td><td class="c" colspan="2">{{ kg(d.pri_coil_wt_kg) }}</td></tr>
+	<tr><td class="lbl" colspan="2">Copper Wt ACTUAL (kg)</td><td class="act"></td><td class="lbl">Coil Wt ACTUAL</td><td class="act"></td><td class="lbl">OD / L ACTUAL</td><td class="act" colspan="2"></td></tr>
+</table>
+
+<table>
+	<tr><td class="sect" colspan="{{ (ins|length) + 1 }}">INTER-SEGMENT / INTERLAYER INSULATION</td></tr>
+	<tr><th style="width:30%">Insulation</th>{% for r in ins %}<th>{{ r.step }}</th>{% endfor %}</tr>
+	<tr class="c"><td class="lbl">Polyester Paper Width (mm)</td>{% for r in ins %}<td>{{ g(r.paper_width_mm) }}</td>{% endfor %}</tr>
+	<tr class="c"><td class="lbl">No of KP / Lami Kraft per Segment</td>{% for r in ins %}<td>{{ g(r.kp_per_segment) }}</td>{% endfor %}</tr>
+	<tr class="c"><td class="lbl">Insulation Thickness (mil)</td>{% for r in ins %}<td>{{ g(r.thickness_mil) }}</td>{% endfor %}</tr>
+	<tr class="c"><td class="lbl">Layers of 5 mil CP per Layer</td>{% for r in ins %}<td>{{ g(r.cp_5mil_layers) }}</td>{% endfor %}</tr>
+</table>
+
+<table class="halves"><tr><td class="half">
+<table>
+	<tr><td class="sect" colspan="3">CORE{% if d.core_type %} - {{ d.core_type|upper }}{% endif %}</td></tr>
+	<tr><td class="lbl">DRG. No</td><td colspan="2">{{ f("core_drg_no") }}</td></tr>
+	<tr><td class="lbl">Window Width - W</td><td class="c">{{ f("window_width_mm") }}</td><td>mm</td></tr>
+	<tr><td class="lbl">Window Height - H</td><td class="c">{{ f("window_height_mm") }}</td><td>mm</td></tr>
+	<tr><td class="lbl">Strip Length of Side Limb - Ls</td><td class="c">{{ f("side_limb_strip_length_mm") }}</td><td>mm</td></tr>
+	<tr><td class="lbl">Net Area - Central Limb</td><td class="c">{{ f("area_central_limb_cm2") }}</td><td>cm&sup2;</td></tr>
+	<tr><td class="lbl">Net Area - Yoke</td><td class="c">{{ f("area_yoke_cm2") }}</td><td>cm&sup2;</td></tr>
+	<tr><td class="lbl">Net Area - Side Limb</td><td class="c">{{ f("area_side_limb_cm2") }}</td><td>cm&sup2;</td></tr>
+	<tr><td class="lbl">Mean Magnetic Length</td><td class="c">{{ f("mean_magnetic_length_cm") }}</td><td>cm</td></tr>
+	<tr><td class="lbl">Dia of Circumscribing Circle</td><td class="c">{{ f("circumscribing_dia_mm") }}</td><td>mm</td></tr>
+	<tr><td class="lbl">Core Weight</td><td class="c"><b>{{ kg(d.core_weight_kg) }}</b></td><td>kg</td></tr>
+	<tr><td class="lbl">Core Weight ACTUAL</td><td class="act"></td><td>kg</td></tr>
+</table>
+</td><td class="half">
+<table>
+	<tr><td class="sect" colspan="3">CONNECTION, MOUNTING AND RESIN</td></tr>
+	<tr><td class="lbl">Primary</td><td class="c" colspan="2">{{ f("primary_connection") }}</td></tr>
+	{%- for s in secs %}<tr><td class="lbl">{{ s.secondary }}</td><td class="c" colspan="2">{{ s.connection or "" }}</td></tr>{% endfor %}
+	<tr><td class="lbl">Mounting Plate</td><td class="c" colspan="2"><b>{{ f("mounting_plate") }}</b></td></tr>
+	<tr><td class="lbl">Resin Weight</td><td class="c"><b>{{ kg(d.resin_weight_kg) }}</b></td><td>kg</td></tr>
+	<tr><td class="lbl">Resin Weight ACTUAL</td><td class="act"></td><td>kg</td></tr>
+</table>
+</td></tr></table>
+{{ signatures() }}
+</div>
+{%- endif -%}

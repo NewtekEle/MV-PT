@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# site backups, logs, results and the design workbooks stay local
+before*/
+*.log
+*.csv
+*.xlsx
+*.pdf
+previews/
+dry_run_*.txt

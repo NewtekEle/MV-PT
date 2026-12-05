@@ -1,0 +1,63 @@
+{
+ "edits": [
+  {
+   "doctype": "Server Script",
+   "name": "newtek_backfill_mtc",
+   "field": "script",
+   "old": "ct_always_manual  = [\"Control PT\", \"MVCT/PT\", \"SPCT\"]",
+   "new": "ct_always_manual  = [\"Control PT\", \"MVCT/PT\", \"MVCT\", \"MVPT\", \"SPCT\"]"
+  },
+  {
+   "doctype": "Server Script",
+   "name": "newtek_mtc_on_invoice_submit",
+   "field": "script",
+   "old": "ct_always_manual  = [\"Control PT\", \"MVCT/PT\", \"SPCT\"]",
+   "new": "ct_always_manual  = [\"Control PT\", \"MVCT/PT\", \"MVCT\", \"MVPT\", \"SPCT\"]"
+  },
+  {
+   "doctype": "Report",
+   "name": "Orders Pending at Sub-contractor",
+   "field": "query",
+   "old": "it_v.custom_item_catagorys IN ('MVCT/PT','MV Assembly')",
+   "new": "it_v.custom_item_catagorys IN ('MVCT/PT','MVCT','MVPT','MV Assembly')"
+  },
+  {
+   "doctype": "Report",
+   "name": "Orders Pending at Sub-contractor",
+   "field": "query",
+   "old": "IFNULL(it_v.custom_item_catagorys,'') NOT IN ('MVCT/PT','MV Assembly')",
+   "new": "IFNULL(it_v.custom_item_catagorys,'') NOT IN ('MVCT/PT','MVCT','MVPT','MV Assembly')"
+  },
+  {
+   "doctype": "Report",
+   "name": "Monthly Copper Strip Requirement (MV)",
+   "field": "report_script",
+   "old": "MV_CATEGORIES = [\"MVCT/PT\"]",
+   "new": "MV_CATEGORIES = [\"MVCT/PT\", \"MVCT\", \"MVPT\"]"
+  },
+  {
+   "doctype": "Report",
+   "name": "Monthly Copper Wire Requirement",
+   "field": "report_script",
+   "old": "MV_CATEGORIES = [\"MVCT/PT\"]",
+   "new": "MV_CATEGORIES = [\"MVCT/PT\", \"MVCT\", \"MVPT\"]"
+  },
+  {
+   "doctype": "Server Script",
+   "name": "mv_dn_from_po_review",
+   "field": "script",
+   "optional": true,
+   "old": "return cat == \"MVCT/PT\" or name[2:4].isdigit()",
+   "new": "return cat in (\"MVCT/PT\", \"MVCT\") or name[2:4].isdigit()"
+  },
+  {
+   "doctype": "Custom Field",
+   "name": "Item-custom_mvct_section",
+   "field": "depends_on",
+   "optional": true,
+   "old": "eval:doc.custom_item_catagorys=='MVCT/PT' || (doc.custom_mvct_details || []).length",
+   "new": "eval:['MVCT', 'MVCT/PT'].includes(doc.custom_item_catagorys) || (doc.custom_mvct_details || []).length"
+  }
+ ],
+ "note": "optional = only when that record exists (it comes with the MV package, not yet on production)"
+}
