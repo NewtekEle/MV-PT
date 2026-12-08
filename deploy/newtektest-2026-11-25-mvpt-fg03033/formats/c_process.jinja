@@ -2,8 +2,8 @@
     winding, primary winding (each step with its insulation), assembly and casting - each stage with
     Done By / Date / Sign. -#}
 {%- if not d -%}
-<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item }} : {{ doc.item_name or "" }}<br><br>
-The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.</div>
+<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item or "no Item linked" }} : {{ item_name }}<br><br>
+{% if not item %}This Design Note has no Linked Item, so there is no MVPT work order to print. Set the Linked Item first.{% else %}The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.{% endif %}</div>
 {%- else -%}
 {%- macro done() -%}<tr><td class="lbl">Done By</td><td class="act" colspan="2"></td><td class="lbl">Date</td><td class="act"></td><td class="lbl">Sign</td><td class="act" colspan="2"></td></tr>{%- endmacro -%}
 <div class="pt">

@@ -1,7 +1,7 @@
 {#- Layout A "MVPT Work Order": the design sheet's own order, one column, ACTUAL beside every made value. -#}
 {%- if not d -%}
-<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item }} : {{ doc.item_name or "" }}<br><br>
-The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.</div>
+<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item or "no Item linked" }} : {{ item_name }}<br><br>
+{% if not item %}This Design Note has no Linked Item, so there is no MVPT work order to print. Set the Linked Item first.{% else %}The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.{% endif %}</div>
 {%- else -%}
 <div class="pt">
 {{ header("MVPT WORK ORDER - " ~ (h.ratio or "")) }}

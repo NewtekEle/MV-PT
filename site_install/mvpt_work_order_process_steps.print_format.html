@@ -3,31 +3,78 @@
     from the finished Item's section "MVPT Design (HT PT)" (custom_mvpt_details / _secondaries /
     _insulation); the order gives JC No, party, P.O, SO, dates, workstation, quantity and serial numbers.
     The ACTUAL boxes are left empty for the shop floor. -#}
-{%- set item = doc.production_item or "" -%}
-{%- set it = frappe.get_doc("Item", item) if item else None -%}
+{#- Works on a Work Order and on a Design Note (8 Dec 2026, user: "add print format in design note also").
+    On a Design Note the Item is its Linked Item (finished_item) and the order is found as the PT job card does:
+    the note's own SO No, else the SO No of its Customer PO Review, else the one submitted Sales Order whose P.O No is
+    the note's and that holds the Item; JC No / Qty / Workstation from the note, else from that order's Work Orders. -#}
+{%- set is_dn = doc.doctype == "Design Note" -%}
+{%- set item = ((doc.get("finished_item") or doc.get("item_code")) if is_dn else doc.production_item) or "" -%}
+{%- set it = frappe.get_doc("Item", item) if item and frappe.db.exists("Item", item) else None -%}
 {%- set d = (it.get("custom_mvpt_details") or [])[0] if it and it.get("custom_mvpt_details") else None -%}
+{%- set item_name = (it.item_name if it else "") or doc.get("item_name") or "" -%}
 {%- set secs = (it.get("custom_mvpt_secondaries") or []) if it else [] -%}
 {%- set ins = (it.get("custom_mvpt_insulation") or []) if it else [] -%}
-{%- set so = frappe.db.get_value("Sales Order", doc.sales_order, ["customer_name", "po_no", "po_date", "custom_production_date"], as_dict=True) if doc.sales_order else None -%}
-{%- set qty = (doc.qty or 0)|int -%}
+{%- set link = namespace(so="", wo=none, wos=[]) -%}
+{%- if is_dn -%}
+	{%- set link.so = doc.get("so_no") or "" -%}
+	{%- if not link.so and doc.get("customer_po_review") -%}{%- set link.so = frappe.db.get_value("Customer PO Review", doc.get("customer_po_review"), "so_no") or "" -%}{%- endif -%}
+	{%- if link.so and not frappe.db.exists("Sales Order", link.so) -%}{%- set link.so = "" -%}{%- endif -%}
+	{%- if not link.so and item and doc.get("po_no") -%}
+		{%- set sos = frappe.get_all("Sales Order", filters={"po_no": doc.get("po_no"), "docstatus": 1}, pluck="name") -%}
+		{%- set hits = (frappe.get_all("Sales Order Item", filters={"parent": ["in", sos], "item_code": item}, pluck="parent") if sos else [])|unique|list -%}
+		{%- if hits|length == 1 -%}{%- set link.so = hits[0] -%}{%- endif -%}
+	{%- endif -%}
+	{%- if link.so and item -%}
+		{%- set link.wos = frappe.get_all("Work Order", filters={"sales_order": link.so, "production_item": item, "docstatus": ["<", 2]}, fields=["name", "qty", "custom_workstation"], order_by="creation asc") -%}
+		{%- if link.wos|length == 1 -%}{%- set link.wo = link.wos[0] -%}{%- endif -%}
+	{%- endif -%}
+{%- endif -%}
+{%- set so_no = (link.so if is_dn else doc.sales_order) or "" -%}
+{%- set so = frappe.db.get_value("Sales Order", so_no, ["customer_name", "po_no", "po_date", "custom_production_date"], as_dict=True) if so_no else None -%}
+{%- if is_dn -%}
+	{%- set jc = doc.get("jc_no") or (link.wo.name if link.wo else (link.wos|map(attribute="name")|join(", "))) -%}
+	{%- set qty = (doc.get("order_qty") or (link.wo.qty if link.wo else (link.wos|sum(attribute="qty"))) or 0)|int -%}
+	{%- set ws_all = link.wos|map(attribute="custom_workstation")|select|unique|list -%}
+	{%- set workstation = doc.get("workstation") or (ws_all[0] if ws_all|length == 1 else "") -%}
+	{%- set party = doc.get("customer") or (so.customer_name if so else "") -%}
+	{%- set po_no = doc.get("po_no") or (so.po_no if so else "") -%}
+	{%- set po_date = doc.get("po_date") or (so.po_date if so else None) -%}
+	{%- set prod_date = doc.get("prod_date") or (so.custom_production_date if so else None) -%}
+	{%- set card_date = doc.get("design_date") or doc.creation -%}
+	{%- set special = doc.get("special_instruction") or "" -%}
+	{%- set owner = doc.get("designer") or doc.owner -%}
+{%- else -%}
+	{%- set jc = doc.name -%}
+	{%- set qty = (doc.qty or 0)|int -%}
+	{%- set workstation = doc.get("custom_workstation") or "" -%}
+	{%- set party = doc.get("custom_customer_name") or doc.get("custom_cust_name") or (so.customer_name if so else "") -%}
+	{%- set po_no = doc.get("custom_customers_po_no") or (so.po_no if so else "") -%}
+	{%- set po_date = so.po_date if so else None -%}
+	{%- set prod_date = so.custom_production_date if so else None -%}
+	{%- set card_date = doc.creation -%}
+	{%- set special = doc.get("special_instruction") or "" -%}
+	{%- set owner = doc.owner -%}
+{%- endif -%}
 {%- set remarks = [] -%}
-{%- if doc.sales_order -%}
-	{%- for r in frappe.get_all("Sales Order Item", filters={"parent": doc.sales_order, "item_code": item}, fields=["custom_item_remark"]) -%}
+{%- if so_no and item -%}
+	{%- for r in frappe.get_all("Sales Order Item", filters={"parent": so_no, "item_code": item}, fields=["custom_item_remark"]) -%}
 		{%- if r.custom_item_remark -%}{%- set _ = remarks.append(r.custom_item_remark|striptags|trim) -%}{%- endif -%}
 	{%- endfor -%}
 {%- endif -%}
+{%- set single_jc = jc and "," not in jc -%}
 {%- set h = {
-	"party": doc.get("custom_customer_name") or doc.get("custom_cust_name") or (so.customer_name if so else "") or "",
-	"po_no": doc.get("custom_customers_po_no") or (so.po_no if so else "") or "",
-	"po_date": frappe.utils.formatdate(so.po_date, "dd-MM-yyyy") if so and so.po_date else "",
-	"so_no": doc.sales_order or "",
-	"prod_date": frappe.utils.formatdate(so.custom_production_date, "dd-MM-yyyy") if so and so.custom_production_date else "",
-	"date": frappe.utils.formatdate(doc.creation, "dd-MM-yyyy") if doc.creation else "",
-	"workstation": doc.get("custom_workstation") or "",
-	"serial": (doc.name ~ ".001 TO " ~ doc.name ~ "." ~ "%03d"|format(qty)) if qty else "",
+	"party": party or "",
+	"po_no": po_no or "",
+	"po_date": frappe.utils.formatdate(po_date, "dd-MM-yyyy") if po_date else "",
+	"so_no": so_no,
+	"prod_date": frappe.utils.formatdate(prod_date, "dd-MM-yyyy") if prod_date else "",
+	"date": frappe.utils.formatdate(card_date, "dd-MM-yyyy") if card_date else "",
+	"workstation": workstation or "",
+	"jc": jc or "",
+	"serial": (jc ~ ".001 TO " ~ jc ~ "." ~ "%03d"|format(qty)) if (qty and single_jc) else "",
 	"remark": remarks|join(" | "),
-	"special": doc.get("special_instruction") or "",
-	"prepared_by": frappe.db.get_value("User", doc.owner, "full_name") or doc.owner,
+	"special": special,
+	"prepared_by": (frappe.db.get_value("User", owner, "full_name") or owner) if owner else "",
 	"model": (it.get("custom_model") if it else "") or "",
 	"ratio": (it.get("custom_ratio") if it else "") or "",
 	"burden": (it.get("custom_burden") if it else "") or "",
@@ -64,7 +111,7 @@
 	<tr>
 		<td colspan="2"><b>Party Name :</b> {{ h.party }}</td>
 		<td><b>Date :</b> {{ h.date }}</td>
-		<td><b>JC No :</b> {{ doc.name or "" }}</td>
+		<td><b>JC No :</b> {{ h.jc }}</td>
 	</tr>
 	<tr>
 		<td><b>P.O No :</b> {{ h.po_no }}</td>
@@ -76,7 +123,7 @@
 		<td colspan="2"><b>Workstation :</b> {{ h.workstation }}</td>
 		<td colspan="2"><b>Item Code :</b> <b style="font-size:11px">{{ item }}</b></td>
 	</tr>
-	<tr><td colspan="4"><b>PRODUCT DETAILS :</b> {{ doc.item_name or "" }}</td></tr>
+	<tr><td colspan="4"><b>PRODUCT DETAILS :</b> {{ item_name }}</td></tr>
 </table>
 <table>
 	<tr><th style="width:11%">Item Code</th><th style="width:16%">Model</th><th style="width:22%">Ratio</th><th>Burden</th><th>Class</th><th>Quantity</th><th colspan="2">SERIAL NO</th></tr>
@@ -121,8 +168,8 @@
     winding, primary winding (each step with its insulation), assembly and casting - each stage with
     Done By / Date / Sign. -#}
 {%- if not d -%}
-<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item }} : {{ doc.item_name or "" }}<br><br>
-The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.</div>
+<div class="pt" style="padding:24px;font-size:11pt;"><b>{{ doc.name }}</b> - {{ item or "no Item linked" }} : {{ item_name }}<br><br>
+{% if not item %}This Design Note has no Linked Item, so there is no MVPT work order to print. Set the Linked Item first.{% else %}The Item has no MVPT design yet (section "MVPT Design (HT PT)" is empty), so there is no MVPT work order to print.{% endif %}</div>
 {%- else -%}
 {%- macro done() -%}<tr><td class="lbl">Done By</td><td class="act" colspan="2"></td><td class="lbl">Date</td><td class="act"></td><td class="lbl">Sign</td><td class="act" colspan="2"></td></tr>{%- endmacro -%}
 <div class="pt">
